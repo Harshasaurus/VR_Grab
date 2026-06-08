@@ -18,6 +18,36 @@ UVRGrabComponent::UVRGrabComponent()
 void UVRGrabComponent::BeginPlay()
 {
     Super::BeginPlay();
+
+    // Find motion controller on owner pawn at runtime
+    AActor* Owner = GetOwner();
+    if (Owner)
+    {
+        FName SocketName = bIsRightHand ?
+            FName("MotionControllerRightAim") :
+            FName("MotionControllerLeftAim");
+
+        TArray<UActorComponent*> Components;
+        Owner->GetComponents(UMotionControllerComponent::StaticClass(), Components);
+
+        for (UActorComponent* Comp : Components)
+        {
+            UMotionControllerComponent* MC = Cast<UMotionControllerComponent>(Comp);
+            if (MC && MC->GetName().Contains(bIsRightHand ? "Right" : "Left"))
+            {
+                MotionControllerComponent = MC;
+                UE_LOG(LogTemp, Warning, TEXT("GrabComponent: Found controller: %s"),
+                    *MC->GetName());
+                break;
+            }
+        }
+
+        if (!MotionControllerComponent)
+        {
+            UE_LOG(LogTemp, Error, TEXT("GrabComponent: Could not find motion controller!"));
+        }
+    }
+
     SetupInputBindings();
 }
 
@@ -48,10 +78,9 @@ void UVRGrabComponent::SetupInputBindings()
     if (GrabAction)
     {
         // Bind Grab Pressed
-        EIC->BindAction(GrabAction, ETriggerEvent::Started,
+        EIC->BindAction(GrabAction, ETriggerEvent::Triggered,
             this, &UVRGrabComponent::OnGrabPressed);
 
-        // Bind Grab Released
         EIC->BindAction(GrabAction, ETriggerEvent::Completed,
             this, &UVRGrabComponent::OnGrabReleased);
 
@@ -96,6 +125,9 @@ void UVRGrabComponent::TickComponent(float DeltaTime, ELevelTick TickType,
 
 void UVRGrabComponent::TryGrab()
 {
+    UE_LOG(LogTemp, Warning, TEXT("TryGrab called on %s hand!"),
+        bIsRightHand ? TEXT("Right") : TEXT("Left"));
+   
     if (bIsHolding) return;
 
     AVRGrabbable* Nearest = FindNearestGrabbable();
@@ -124,7 +156,11 @@ void UVRGrabComponent::TryRelease()
 
 AVRGrabbable* UVRGrabComponent::FindNearestGrabbable()
 {
-    if (!MotionControllerComponent) return nullptr;
+    if (!MotionControllerComponent)
+    {
+        UE_LOG(LogTemp, Error, TEXT("No MotionControllerComponent set!"));
+        return nullptr;
+    }
 
     FVector HandLocation = MotionControllerComponent->GetComponentLocation();
 
@@ -132,12 +168,18 @@ AVRGrabbable* UVRGrabComponent::FindNearestGrabbable()
     UGameplayStatics::GetAllActorsOfClass(GetWorld(),
         AVRGrabbable::StaticClass(), FoundActors);
 
+    UE_LOG(LogTemp, Warning, TEXT("Found %d grabbable actors. Hand at: %s. Radius: %f"),
+        FoundActors.Num(), *HandLocation.ToString(), GrabRadius);
+
     AVRGrabbable* Nearest = nullptr;
     float NearestDistance = GrabRadius;
 
     for (AActor* Actor : FoundActors)
     {
         float Distance = FVector::Dist(HandLocation, Actor->GetActorLocation());
+        UE_LOG(LogTemp, Warning, TEXT("Actor %s distance: %f"),
+            *Actor->GetName(), Distance);
+
         if (Distance < NearestDistance)
         {
             NearestDistance = Distance;
