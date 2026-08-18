@@ -8,7 +8,7 @@ AVRTarget::AVRTarget()
     MeshComponent = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("MeshComponent"));
     RootComponent = MeshComponent;
 
-    // No physics — targets are stationary/scripted movement
+    // No physics  targets are stationary/scripted movement
     MeshComponent->SetSimulatePhysics(false);
     MeshComponent->SetCollisionProfileName(TEXT("BlockAll"));
 }
@@ -85,8 +85,11 @@ void AVRTarget::OnLifeTimeExpired()
     if (bIsDead) return;
     bIsDead = true;
 
-    UE_LOG(LogTemp, Warning, TEXT("Target expired!"));
+    UE_LOG(LogTemp, Warning, TEXT("Target expired! Missed."));
 
-    // Just destroy — missed shot
+    // Notify listeners (spawner) this target went unhit
+    OnTargetMissed.Broadcast();
+
+    // Just destroy  missed shot
     Destroy();
 }

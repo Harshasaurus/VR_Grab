@@ -5,6 +5,7 @@
 #include "VRTarget.generated.h"
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnTargetHit, int32, PointValue);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnTargetMissed);
 
 UCLASS()
 class VR_TEST_API AVRTarget : public AActor
@@ -38,9 +39,13 @@ public:
     UFUNCTION(BlueprintCallable, Category = "VR Target")
     void OnHit();
 
-    // Delegate — notifies spawner/score manager when hit
+    // Delegate  notifies spawner/score manager when hit
     UPROPERTY(BlueprintAssignable, Category = "VR Target")
     FOnTargetHit OnTargetHit;
+
+    // Delegate  notifies spawner when target expired unhit (a "miss")
+    UPROPERTY(BlueprintAssignable, Category = "VR Target")
+    FOnTargetMissed OnTargetMissed;
 
     // Is this target already dead?
     UPROPERTY(BlueprintReadOnly, Category = "VR Target")

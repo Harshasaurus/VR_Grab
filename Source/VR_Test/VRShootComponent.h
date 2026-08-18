@@ -43,6 +43,14 @@ public:
     UPROPERTY(BlueprintReadOnly, Category = "VR Shoot")
     bool bGameActive = false;
 
+    // Total shots fired this game
+    UPROPERTY(BlueprintReadOnly, Category = "VR Shoot")
+    int32 ShotsFired = 0;
+
+    // Total shots that hit a target this game
+    UPROPERTY(BlueprintReadOnly, Category = "VR Shoot")
+    int32 ShotsHit = 0;
+
     // Called when score changes
     UPROPERTY(BlueprintAssignable, Category = "VR Shoot")
     FOnScoreChanged OnScoreChanged;
@@ -62,6 +70,10 @@ public:
     // Add points to score
     UFUNCTION(BlueprintCallable, Category = "VR Shoot")
     void AddScore(int32 Points);
+
+    // Accuracy as a 0-100 percentage (0 if no shots fired yet)
+    UFUNCTION(BlueprintCallable, Category = "VR Shoot")
+    float GetAccuracy() const;
 
 protected:
     virtual void BeginPlay() override;

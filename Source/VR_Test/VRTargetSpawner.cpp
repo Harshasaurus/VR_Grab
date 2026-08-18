@@ -83,7 +83,13 @@ void AVRTargetSpawner::SpawnTarget()
     if (NewTarget)
     {
         ActiveTargets.Add(NewTarget);
+        NewTarget->OnTargetMissed.AddDynamic(this, &AVRTargetSpawner::HandleTargetMissed);
         UE_LOG(LogTemp, Warning, TEXT("Spawner: Spawned target. Active: %d"),
             ActiveTargets.Num());
     }
+}
+
+void AVRTargetSpawner::HandleTargetMissed()
+{
+    UE_LOG(LogTemp, Warning, TEXT("Spawner: A target expired unhit."));
 }

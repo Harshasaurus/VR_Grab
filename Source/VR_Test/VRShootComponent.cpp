@@ -76,6 +76,8 @@ void UVRShootComponent::StartGame()
 {
     bGameActive = true;
     Score = 0;
+    ShotsFired = 0;
+    ShotsHit = 0;
     TimeRemaining = GameDuration;
 
     // Tick every second for timer
@@ -103,7 +105,8 @@ void UVRShootComponent::OnGameTimerTick()
         bGameActive = false;
         GetWorld()->GetTimerManager().ClearTimer(GameTimerHandle);
         OnGameOver.Broadcast();
-        UE_LOG(LogTemp, Warning, TEXT("GAME OVER! Final Score: %d"), Score);
+        UE_LOG(LogTemp, Warning, TEXT("GAME OVER! Final Score: %d | Accuracy: %.1f%% (%d/%d)"),
+            Score, GetAccuracy(), ShotsHit, ShotsFired);
     }
 }
 
@@ -132,6 +135,8 @@ void UVRShootComponent::Shoot()
 {
     if (!bGameActive || !MotionControllerComponent) return;
 
+    ShotsFired++;
+
     FVector Start = MotionControllerComponent->GetComponentLocation();
     FVector Forward = MotionControllerComponent->GetForwardVector();
     FVector End = Start + (Forward * ShootRange);
@@ -148,11 +153,14 @@ void UVRShootComponent::Shoot()
         Params
     );
 
+    bool bHitTarget = false;
+
     if (bHit)
     {
         AVRTarget* Target = Cast<AVRTarget>(HitResult.GetActor());
         if (Target)
         {
+            bHitTarget = true;
             Target->OnHit();
             AddScore(Target->PointValue);
         }
@@ -160,6 +168,16 @@ void UVRShootComponent::Shoot()
         // Debug sphere at hit point
         DrawDebugSphere(GetWorld(), HitResult.Location, 5.0f, 8,
             FColor::Green, false, 1.0f);
+    }
+
+    if (bHitTarget)
+    {
+        ShotsHit++;
+    }
+    else
+    {
+        UE_LOG(LogTemp, Warning, TEXT("Shot missed! Accuracy: %.1f%% (%d/%d)"),
+            GetAccuracy(), ShotsHit, ShotsFired);
     }
 
     UE_LOG(LogTemp, Warning, TEXT("Shot fired! Hit: %s"),
@@ -171,4 +189,10 @@ void UVRShootComponent::AddScore(int32 Points)
     Score += Points;
     OnScoreChanged.Broadcast(Score);
     UE_LOG(LogTemp, Warning, TEXT("Score: %d"), Score);
+}
+
+float UVRShootComponent::GetAccuracy() const
+{
+    if (ShotsFired <= 0) return 0.0f;
+    return (static_cast<float>(ShotsHit) / static_cast<float>(ShotsFired)) * 100.0f;
 }

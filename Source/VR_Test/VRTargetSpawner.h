@@ -51,4 +51,7 @@ private:
     TArray<AVRTarget*> ActiveTargets;
     void SpawnTarget();
     void CleanDeadTargets();
+
+    UFUNCTION()
+    void HandleTargetMissed();
 };
