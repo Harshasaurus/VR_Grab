@@ -154,9 +154,13 @@ void UVRShootComponent::Shoot()
     );
 
     bool bHitTarget = false;
+    FString HitActorName = TEXT("Nothing");
 
     if (bHit)
     {
+        // Cache the name now  the actor may be destroyed by OnHit() below
+        HitActorName = HitResult.GetActor()->GetName();
+
         AVRTarget* Target = Cast<AVRTarget>(HitResult.GetActor());
         if (Target)
         {
@@ -180,8 +184,7 @@ void UVRShootComponent::Shoot()
             GetAccuracy(), ShotsHit, ShotsFired);
     }
 
-    UE_LOG(LogTemp, Warning, TEXT("Shot fired! Hit: %s"),
-        bHit ? *HitResult.GetActor()->GetName() : TEXT("Nothing"));
+    UE_LOG(LogTemp, Warning, TEXT("Shot fired! Hit: %s"), *HitActorName);
 }
 
 void UVRShootComponent::AddScore(int32 Points)

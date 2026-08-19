@@ -58,26 +58,8 @@ void AVRTarget::OnHit()
 
     UE_LOG(LogTemp, Warning, TEXT("Target hit! Points: %d"), PointValue);
 
-    // Enable physics so target falls dramatically on hit
-    MeshComponent->SetSimulatePhysics(true);
-    MeshComponent->SetCollisionProfileName(TEXT("PhysicsActor"));
-
-    // Apply random impulse for dramatic fall
-    FVector RandomImpulse = FVector(
-        FMath::RandRange(-200.0f, 200.0f),
-        FMath::RandRange(-200.0f, 200.0f),
-        FMath::RandRange(300.0f, 600.0f)
-    );
-    MeshComponent->AddImpulse(RandomImpulse);
-
-    // Destroy after 2 seconds
-    FTimerHandle DestroyTimer;
-    GetWorldTimerManager().SetTimer(
-        DestroyTimer,
-        [this]() { Destroy(); },
-        2.0f,
-        false
-    );
+    // Destroy immediately  no physics fall
+    Destroy();
 }
 
 void AVRTarget::OnLifeTimeExpired()
