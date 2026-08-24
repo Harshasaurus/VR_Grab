@@ -9,7 +9,7 @@ AVRTargetSpawner::AVRTargetSpawner()
 void AVRTargetSpawner::BeginPlay()
 {
     Super::BeginPlay();
-    StartSpawning();
+    // No longer auto-starts  call StartSpawning() from the start screen widget
 }
 
 void AVRTargetSpawner::Tick(float DeltaTime)

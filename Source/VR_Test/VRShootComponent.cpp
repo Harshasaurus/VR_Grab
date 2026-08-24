@@ -40,7 +40,7 @@ void UVRShootComponent::BeginPlay()
     }
 
     SetupInputBindings();
-    StartGame();
+    // Game no longer auto-starts here  call StartGame() from the start screen widget
 }
 
 void UVRShootComponent::SetupInputBindings()
